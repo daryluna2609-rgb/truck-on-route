@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Truck on Rute · Administración</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚛</text></svg>" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="/estilos.css" />
+  </head>
+  <body>
+    <div id="marco">
+      <aside id="lateral" hidden>
+        <div class="lateral-cabeza">
+          <a href="#/" class="marca"><span class="logo">🚛</span><span>Truck on Rute<small>Administración</small></span></a>
+          <button id="menu-boton" class="icono solo-movil" aria-expanded="false" aria-controls="menu" aria-label="Abrir menú">☰</button>
+        </div>
+        <nav id="menu"></nav>
+        <div id="cuenta"></div>
+      </aside>
+      <div id="principal">
+        <div id="sin-conexion" role="status" hidden>⚠️ Sin internet. Mostrando la última información disponible.</div>
+        <main id="vista" tabindex="-1"></main>
+      </div>
+    </div>
+    <div id="toasts" aria-live="polite"></div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script type="module" src="/js/app.js"></script>
+  </body>
+</html>

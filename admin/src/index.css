@@ -1,0 +1,199 @@
+:root {
+  --texto: #1a1a1a;
+  --suave: #555;
+  --fondo: #f6f7f6;
+  --tarjeta: #fff;
+  --borde: #d6d9d6;
+  --primario: #1b5e20;
+  --peligro: #b71c1c;
+  --aviso: #8a5a00;
+  font-family: system-ui, "Segoe UI", Roboto, sans-serif;
+  font-size: 16px;
+  color: var(--texto);
+  background: var(--fondo);
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 12px 24px;
+  background: var(--primario);
+  color: #fff;
+}
+
+header nav {
+  display: flex;
+  gap: 16px;
+  flex: 1;
+}
+
+header a {
+  color: #fff;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+
+header a.active {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.login {
+  max-width: 420px;
+  margin-top: 10vh;
+}
+
+.centrado {
+  text-align: center;
+  margin-top: 20vh;
+}
+
+.tarjeta {
+  background: var(--tarjeta);
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  padding: 20px;
+  margin: 20px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.destacado {
+  border-color: var(--aviso);
+  background: #fff8e6;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 600;
+}
+
+label.opcion {
+  flex-direction: row;
+  align-items: center;
+  font-weight: 400;
+  display: inline-flex;
+  margin-right: 16px;
+}
+
+fieldset {
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+}
+
+input,
+select {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+}
+
+button {
+  font: inherit;
+  font-weight: 600;
+  padding: 8px 16px;
+  border: none;
+  border-radius: 6px;
+  background: var(--primario);
+  color: #fff;
+  cursor: pointer;
+}
+
+button.secundario {
+  background: transparent;
+  color: var(--primario);
+  border: 1px solid var(--primario);
+}
+
+header button.secundario {
+  color: #fff;
+  border-color: #fff;
+}
+
+button.peligro {
+  background: var(--peligro);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.acciones {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--tarjeta);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid var(--borde);
+}
+
+.error {
+  color: var(--peligro);
+  margin: 0;
+}
+
+.exito {
+  color: var(--primario);
+  margin: 0;
+}
+
+.nota {
+  color: var(--suave);
+  margin: 0;
+}
+
+.token {
+  font-size: 14px;
+  word-break: break-all;
+  background: #fff;
+  padding: 8px;
+  border-radius: 6px;
+}
+
+.mapa {
+  height: 380px;
+  border-radius: 8px;
+}
+
+.estado {
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+  background: #eee;
+}
+
+.estado.en-recorrido {
+  background: #c8e6c9;
+}
+
+.estado.sin-senal {
+  background: #ffe0b2;
+}

@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Principio I: denegar por defecto; la administración se valida con el custom claim `admin`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    // Perfil del ciudadano: solo el dueño. No puede tocar campos ajenos a su perfil.
+    match /users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(
+             ['coloniaId', 'notificationsEnabled', 'fcmTokens', 'createdAt'])
+        && (request.resource.data.get('fcmTokens', []) is list)
+        && request.resource.data.get('fcmTokens', []).size() <= 5;
+    }
+
+    match /colonias/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    match /routes/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // activeTripId y lastSeenAt los escriben solo las funciones (Admin SDK ignora reglas).
+    match /trucks/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin()
+        && !request.resource.data.keys().hasAny(['activeTripId', 'lastSeenAt']);
+      allow update: if isAdmin()
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['activeTripId', 'lastSeenAt']);
+      allow delete: if false;
+    }
+
+    // Recorridos: solo los escriben las funciones.
+    match /trips/{tripId} {
+      allow read: if signedIn();
+      allow write: if false;
+
+      match /locations/{locId} {
+        allow read: if isAdmin();
+        allow write: if false;
+      }
+
+      match /notified/{uid} {
+        allow read, write: if false;
+      }
+    }
+
+    match /deviceTokens/{hash} {
+      allow read, write: if false;
+    }
+  }
+}
