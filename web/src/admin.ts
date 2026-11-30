@@ -104,6 +104,28 @@ async function guardarRuta(id: string, body: Record<string, unknown>, res: Respo
 admin.post("/rutas", (req, res) => guardarRuta(randomUUID(), req.body ?? {}, res));
 admin.put("/rutas/:id", (req, res) => guardarRuta(req.params.id, req.body ?? {}, res));
 
+/** Activa o pausa una ruta sin tocar su trazo ni sus colonias. */
+admin.put("/rutas/:id/estado", async (req, res) => {
+  if (typeof req.body?.activa !== "boolean") return malo(res, "Indica si la ruta queda activa o no.");
+  const r = await ejecutar("UPDATE rutas SET activa = ? WHERE id = ?", [req.body.activa, req.params.id]);
+  if (!r.affectedRows) return res.status(404).json({ error: "No encontramos esa ruta." });
+  res.json({ ok: true });
+});
+
+/** Elimina una ruta. El historial de recorridos se conserva (guarda el nombre de la ruta). */
+admin.delete("/rutas/:id", async (req, res) => {
+  const id = req.params.id;
+  if (!(await fila("SELECT id FROM rutas WHERE id = ?", [id]))) return res.status(404).json({ error: "No encontramos esa ruta." });
+  if (await fila("SELECT id FROM recorridos WHERE ruta_id = ? AND estado = 'active'", [id])) {
+    return res.status(409).json({ error: "Esta ruta tiene un recorrido en curso. Finalízalo antes de eliminarla." });
+  }
+  await transaccion(async (c) => {
+    await c.query("UPDATE camiones SET ruta_id = NULL WHERE ruta_id = ?", [id]);
+    await c.query("DELETE FROM rutas WHERE id = ?", [id]); // ruta_colonias se borra en cascada
+  });
+  res.json({ ok: true });
+});
+
 // ---------- Camiones ----------
 
 admin.get("/camiones", async (_req, res) => {

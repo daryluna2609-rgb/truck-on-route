@@ -12,5 +12,5 @@ try {
 
 setInterval(() => cerrarInactivos().catch(console.error), 10 * 60_000);
 crearApp().listen(config.puerto, () => {
-  console.log(`Truck on Rute web en http://localhost:${config.puerto}  (MySQL ${config.mysql.host}/${config.mysql.database})`);
+  console.log(`Truck on Route web en http://localhost:${config.puerto}  (MySQL ${config.mysql.host}/${config.mysql.database})`);
 });

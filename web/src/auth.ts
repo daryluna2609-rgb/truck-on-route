@@ -12,6 +12,8 @@ export interface Sesion {
   id: string;
   correo: string;
   rol: "ciudadano" | "admin";
+  /** Para saludar al usuario en la app; puede ser null. */
+  nombre?: string | null;
 }
 
 declare module "express-serve-static-core" {
@@ -61,7 +63,7 @@ export async function cargarSesion(req: Request, _res: Response, next: NextFunct
     const [id, vence, firma] = partes;
     const esperada = firmar(`${id}.${vence}`);
     if (firma.length === esperada.length && timingSafeEqual(Buffer.from(firma), Buffer.from(esperada)) && Number(vence) > Date.now()) {
-      req.sesion = await fila<Sesion>("SELECT id, correo, rol FROM cuentas WHERE id = ?", [id]);
+      req.sesion = await fila<Sesion>("SELECT id, correo, rol, nombre FROM cuentas WHERE id = ?", [id]);
     }
   }
   next();

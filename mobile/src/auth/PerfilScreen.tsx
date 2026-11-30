@@ -15,7 +15,7 @@ import { useSesion } from "./AuthContext";
  * no una dirección. Se guarda en el servidor, no solo en el teléfono.
  */
 export function PerfilScreen() {
-  const { usuario, preferencias, salir } = useSesion();
+  const { usuario, preferencias, salir, recargarSesion } = useSesion();
   const { datos: perfil, cargando, error: errorCarga } = usePeticion<Perfil>("/perfil");
   const { datos: colonias } = usePeticion<Colonia[]>("/colonias");
   const [editando, setEditando] = useState(false);
@@ -47,6 +47,7 @@ export function PerfilScreen() {
     try {
       const nuevo = await api<Perfil>("/perfil", { metodo: "PUT", datos: { nombre, telefono } });
       setActual(nuevo);
+      recargarSesion(); // el saludo de Inicio usa el nombre nuevo
       setNombre(nuevo.nombre ?? "");
       setTelefono(nuevo.telefono ?? "");
       setEditando(false);
@@ -135,7 +136,7 @@ export function PerfilScreen() {
         accessibilityLabel="Cambiar mi colonia y avisos"
         style={({ pressed }) => [s.tarjeta, pressed && { opacity: 0.85 }]}
       >
-        <Dato icono="location-on" titulo="Colonia" valor={colonia ?? "Aún no eliges tu colonia"} />
+        <Dato tono="ambar" icono="location-on" titulo="Colonia" valor={colonia ?? "Aún no eliges tu colonia"} />
         <Dato
           icono={preferencias?.notificaciones ? "notifications-active" : "notifications-off"}
           titulo="Avisos"
@@ -146,6 +147,7 @@ export function PerfilScreen() {
 
       <Seccion>Mi cuenta</Seccion>
       <Boton titulo="Ayuda" icono="help-outline" secundario onPress={() => router.push("/ayuda")} />
+      <Boton titulo="Aviso de privacidad" icono="privacy-tip" secundario onPress={() => router.push("/privacidad")} />
       <Boton titulo="Cerrar sesión" icono="logout" secundario onPress={confirmarSalida} />
     </Pantalla>
   );

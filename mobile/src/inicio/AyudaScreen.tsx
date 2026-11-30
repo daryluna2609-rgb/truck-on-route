@@ -50,12 +50,12 @@ export function AyudaScreen() {
           <Tarjeta>
             {CORREO && (
               <Pressable onPress={() => Linking.openURL(`mailto:${CORREO}`)} accessibilityRole="link">
-                <Dato icono="email" titulo="Correo" valor={CORREO} />
+                <Dato tono="morado" icono="email" titulo="Correo" valor={CORREO} />
               </Pressable>
             )}
             {TELEFONO && (
               <Pressable onPress={() => Linking.openURL(`tel:${TELEFONO}`)} accessibilityRole="link">
-                <Dato icono="phone" titulo="Teléfono" valor={TELEFONO} />
+                <Dato tono="azul" icono="phone" titulo="Teléfono" valor={TELEFONO} />
               </Pressable>
             )}
           </Tarjeta>

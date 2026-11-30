@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { mensajeDeError } from "../comun/errores";
 import { colores, espacio, radio, sombra, texto } from "../comun/tema";
-import { Boton, Campo, MensajeError, Pantalla } from "../comun/ui";
+import { Boton, Campo, MensajeError, Pantalla, Subrayado } from "../comun/ui";
 import { Portada } from "./Portada";
 import { useSesion } from "./AuthContext";
 import { MIN_CONTRASENA, sinErrores, validarRegistro, type ErroresFormulario } from "./validacion";
@@ -35,9 +35,16 @@ export function RegistroScreen() {
   }
 
   return (
-    <Pantalla bordes={["top", "bottom", "left", "right"]}>
-      <Portada titulo="Crear cuenta" subtitulo="Elige tu colonia y te avisamos cuando el camión esté cerca." />
+    <Pantalla bordes={["bottom", "left", "right"]}>
+      <Portada ventajas={false} />
       <View style={s.tarjeta}>
+        <View style={{ gap: espacio.s }}>
+          <Text style={s.titulo} accessibilityRole="header">
+            Crear cuenta
+          </Text>
+          <Subrayado ancho={64} />
+        </View>
+        <Text style={s.ayuda}>Después eliges tu colonia y te avisamos cuando el camión esté cerca.</Text>
         <Campo etiqueta="Nombre" icono="person" value={nombre} onChangeText={setNombre} autoCapitalize="words" autoComplete="name" maxLength={100} />
         <Campo
           etiqueta="Correo electrónico"
@@ -78,6 +85,13 @@ export function RegistroScreen() {
           secureTextEntry
           error={errores.confirmacion}
         />
+        <Text style={s.legal}>
+          Al registrarte aceptas que usemos tus datos como se explica en el{" "}
+          <Text style={s.textoEnlace} onPress={() => router.push("/privacidad")} accessibilityRole="link">
+            Aviso de privacidad
+          </Text>
+          .
+        </Text>
         {error && <MensajeError>{error}</MensajeError>}
         <Boton titulo="Registrarme" icono="how-to-reg" onPress={enviar} cargando={enviando} />
         <Pressable onPress={() => router.back()} accessibilityRole="link" style={s.enlace}>
@@ -89,7 +103,10 @@ export function RegistroScreen() {
 }
 
 const s = StyleSheet.create({
-  tarjeta: { backgroundColor: colores.tarjeta, borderRadius: radio.xl, padding: espacio.l, gap: espacio.m, ...sombra },
+  tarjeta: { backgroundColor: colores.tarjeta, borderRadius: radio.xl, padding: espacio.l, gap: espacio.m, marginTop: -espacio.s, ...sombra },
+  titulo: { fontSize: 30, fontWeight: "800", color: colores.texto, letterSpacing: -0.5 },
+  ayuda: { fontSize: texto.chico, color: colores.suave, lineHeight: 22 },
+  legal: { fontSize: texto.chico, color: colores.suave, lineHeight: 23 },
   enlace: { minHeight: 48, alignItems: "center", justifyContent: "center" },
   textoEnlace: { color: colores.primario, fontSize: texto.normal, fontWeight: "700" },
 });

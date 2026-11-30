@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Easing, Pressable, StyleSheet, Text, View } from "react-native";
+import { CamionDescansando } from "../comun/ilustraciones";
 import { colores, espacio, radio, sombra, texto } from "../comun/tema";
 import { horarioDe, type EnVivo } from "../comun/types";
 import { Icono } from "../comun/ui";
@@ -78,7 +79,11 @@ export function EstadoCamion({
         <Text style={[s.titulo, { color: COLOR[tono] }]}>{titulo}</Text>
       </View>
 
-      <Barra avance={avance} tono={tono} animar={activo && vigente} onPress={onPress} />
+      {activo ? (
+        <Barra avance={avance} tono={tono} animar={vigente} onPress={onPress} />
+      ) : (
+        <CamionDescansando tamano={128} />
+      )}
 
       <Text style={s.principal} accessibilityRole="header">
         {principal}
@@ -89,6 +94,18 @@ export function EstadoCamion({
         <View style={[s.punto, { backgroundColor: tono === "vivo" ? colores.primarioVivo : tono === "aviso" ? "#f9a825" : colores.apagado }]} />
         <Text style={s.textoEstado}>{lineaEstado}</Text>
       </View>
+      {!activo && onPress && (
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="button"
+          accessibilityLabel="Ver la ruta en el mapa"
+          style={({ pressed }) => [s.pildora, pressed && { opacity: 0.85 }]}
+        >
+          <Icono nombre="map" tamano={20} color={colores.primario} />
+          <Text style={s.textoPildora}>Ver ruta en el mapa</Text>
+          <Icono nombre="arrow-forward" tamano={18} color={colores.primario} />
+        </Pressable>
+      )}
     </View>
   );
 }
@@ -164,8 +181,22 @@ function useRebote(activo: boolean) {
 }
 
 const s = StyleSheet.create({
+  pildora: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    marginTop: espacio.s,
+    paddingHorizontal: espacio.m + 4,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: colores.borde,
+  },
+  textoPildora: { color: colores.primario, fontSize: texto.chico, fontWeight: "700" },
   tarjeta: {
     backgroundColor: colores.tarjeta,
+    borderWidth: 1,
+    borderColor: "#edf3ef",
     borderRadius: radio.l,
     padding: espacio.m + 4,
     gap: espacio.s,
@@ -183,7 +214,7 @@ const s = StyleSheet.create({
     paddingHorizontal: 34,
   },
   pista: { flex: 1, marginBottom: 30, justifyContent: "center" },
-  linea: { height: 8, borderRadius: 4, backgroundColor: "#cfcac0" },
+  linea: { height: 8, borderRadius: 4, backgroundColor: "#cfe0d5" },
   lineaRecorrida: { position: "absolute", height: 8, borderRadius: 4 },
   marca: { position: "absolute", width: 44, marginLeft: -22, alignItems: "center", bottom: "50%", marginBottom: -2 },
   camion: { marginBottom: -12 },

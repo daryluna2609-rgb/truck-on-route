@@ -39,7 +39,7 @@ export function RutaDetalleScreen() {
       {ruta.trazo.length >= 2 && <MapaEnVivo ruta={ruta} enVivo={enVivo} miColoniaId={miColonia} />}
 
       <Tarjeta>
-        <Dato icono="event" titulo="Horario" valor={`${formatearHorario(horarioDe(ruta))} (inicio aproximado)`} />
+        <Dato tono="azul" icono="event" titulo="Horario" valor={`${formatearHorario(horarioDe(ruta))} (inicio aproximado)`} />
         <Dato
           icono="local-shipping"
           titulo="Camión asignado"

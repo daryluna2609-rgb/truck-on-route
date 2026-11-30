@@ -24,3 +24,6 @@ Thumbs.db
 .secret.local
 *.secret.local
 !.secret.local.example
+
+# Respaldos y salidas locales (incluyen datos de la base): no se suben
+Claude outputs/

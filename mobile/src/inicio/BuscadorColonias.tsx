@@ -23,7 +23,7 @@ export function BuscadorColonias({ colonias, alElegir }: { colonias: Colonia[]; 
         <TextInput
           value={busqueda}
           onChangeText={setBusqueda}
-          placeholder="Buscar colonia…"
+          placeholder="Buscar otra colonia…"
           placeholderTextColor={colores.suave}
           accessibilityLabel="Buscar colonia"
           style={s.entrada}
@@ -65,8 +65,8 @@ const s = StyleSheet.create({
     gap: espacio.s,
     backgroundColor: colores.tarjeta,
     borderRadius: radio.m,
-    borderWidth: 2,
-    borderColor: colores.texto,
+    borderWidth: 1.5,
+    borderColor: colores.borde,
     paddingHorizontal: espacio.m,
   },
   entrada: { flex: 1, minHeight: ALTO_BOTON, fontSize: texto.normal, color: colores.texto },

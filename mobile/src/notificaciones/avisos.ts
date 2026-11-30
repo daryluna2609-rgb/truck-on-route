@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from "expo";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import * as Device from "expo-device";
 import { router } from "expo-router";
@@ -14,13 +15,20 @@ import type { Aviso } from "../comun/types";
  *    Funciona también en Expo Go.
  */
 
-// Desde el SDK 53, Expo Go para Android no trae el módulo nativo de notificaciones y la app
-// truena al importarlo; ahí los avisos se muestran como alerta dentro de la app.
-const sinNotificaciones =
-  Platform.OS === "android" && Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
-const Notifications: typeof import("expo-notifications") | null = sinNotificaciones
-  ? null
-  : require("expo-notifications");
+// Desde el SDK 53, Expo Go para Android no trae los módulos nativos de notificaciones y la
+// app truena al importarlos; ahí los avisos se muestran como alerta dentro de la app.
+// Además del chequeo de Expo Go, el require va en try/catch: si a otro cliente le falta
+// algún módulo nativo (p. ej. ExpoTopicSubscriptionModule), la app sigue sin notificaciones.
+const enExpoGo = isRunningInExpoGo() || Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
+function cargarNotificaciones(): typeof import("expo-notifications") | null {
+  if (Platform.OS === "android" && enExpoGo) return null;
+  try {
+    return require("expo-notifications");
+  } catch {
+    return null;
+  }
+}
+const Notifications = cargarNotificaciones();
 
 Notifications?.setNotificationHandler({
   handleNotification: async () => ({

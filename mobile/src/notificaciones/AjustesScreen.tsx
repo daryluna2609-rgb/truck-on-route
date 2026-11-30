@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, Switch, Text, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 import { useSesion } from "../auth/AuthContext";
 import { mensajeDeError } from "../comun/errores";
-import { ALTO_BOTON, colores, espacio, radio, texto } from "../comun/tema";
+import { SelectorColonia } from "../comun/SelectorColonia";
+import { ALTO_BOTON, colores, espacio } from "../comun/tema";
 import type { Colonia } from "../comun/types";
-import { Cargando, Icono, MensajeError, Pantalla, Seccion, Tarjeta, Texto, Titulo } from "../comun/ui";
+import { Cargando, Icono, MensajeError, MensajeExito, Pantalla, Seccion, Tarjeta, Texto } from "../comun/ui";
 import { usePeticion } from "../comun/usePeticion";
 import { activarAvisos } from "./avisos";
 
@@ -33,27 +34,30 @@ export function AjustesScreen() {
       setAviso("No diste permiso de notificaciones. Puedes activarlo en los ajustes del teléfono; mientras tanto puedes consultar el mapa.");
       return;
     }
-    await guardar({ notificaciones: activar }, activar ? "Avisos activados ✅" : "Avisos desactivados");
+    await guardar({ notificaciones: activar }, activar ? "Avisos activados." : "Avisos desactivados.");
   }
 
   async function elegirColonia(c: Colonia) {
-    await guardar({ coloniaId: c.id }, `Listo: tu colonia es ${c.nombre} ✅`);
+    if (c.id === preferencias?.coloniaId) return;
+    await guardar({ coloniaId: c.id }, `Listo: tu colonia es ${c.nombre}.`);
+    // Igual que antes: con los avisos encendidos, registra este teléfono (pide permiso si falta).
     if (preferencias?.notificaciones !== false) await activarAvisos();
   }
 
+  const activos = preferencias?.notificaciones ?? false;
+
   return (
     <Pantalla>
-      <Titulo>Mi colonia y avisos</Titulo>
       {error && <MensajeError>{error}</MensajeError>}
-      {guardado && <Text style={s.guardado} accessibilityLiveRegion="polite">{guardado}</Text>}
+      {guardado && <MensajeExito>{guardado}</MensajeExito>}
 
-      <Tarjeta tono={preferencias?.notificaciones ? "vivo" : "normal"}>
+      <Tarjeta tono={activos ? "vivo" : "normal"}>
         <View style={s.filaSwitch}>
-          <Icono nombre={preferencias?.notificaciones ? "notifications-active" : "notifications-off"} tamano={32} />
+          <Icono nombre={activos ? "notifications-active" : "notifications-off"} tamano={32} color={activos ? colores.primario : colores.suave} />
           <Texto estilo={{ fontWeight: "800", flex: 1 }}>Avisarme cuando el camión esté cerca</Texto>
           <Switch
             accessibilityLabel="Avisarme cuando el camión esté cerca"
-            value={preferencias?.notificaciones ?? false}
+            value={activos}
             onValueChange={alternarAvisos}
             trackColor={{ true: colores.primario, false: colores.borde }}
             thumbColor="#ffffff"
@@ -64,60 +68,14 @@ export function AjustesScreen() {
       </Tarjeta>
 
       <Seccion>¿En qué colonia vives?</Seccion>
+      <Texto suave>Usamos tu colonia para calcular cuándo llega el camión. No usamos la ubicación de tu teléfono.</Texto>
       {cargando && !colonias && <Cargando />}
       {errorCarga && !colonias && <MensajeError>{errorCarga}</MensajeError>}
-      <View style={{ gap: espacio.s }} accessibilityRole="radiogroup">
-        {colonias?.map((c) => {
-          const elegida = preferencias?.coloniaId === c.id;
-          return (
-            <Pressable
-              key={c.id}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: elegida }}
-              onPress={() => elegirColonia(c)}
-              style={({ pressed }) => [s.opcion, elegida && s.opcionElegida, pressed && { opacity: 0.8 }]}
-            >
-              <View style={[s.radio, elegida && s.radioElegido]}>{elegida && <View style={s.punto} />}</View>
-              <Texto estilo={elegida ? { fontWeight: "800" } : undefined}>{c.nombre}</Texto>
-            </Pressable>
-          );
-        })}
-      </View>
+      {colonias && <SelectorColonia colonias={colonias} elegida={preferencias?.coloniaId} alElegir={elegirColonia} />}
     </Pantalla>
   );
 }
 
 const s = StyleSheet.create({
   filaSwitch: { flexDirection: "row", alignItems: "center", gap: espacio.m, minHeight: ALTO_BOTON },
-  guardado: {
-    backgroundColor: colores.primarioClaro,
-    color: colores.primario,
-    fontWeight: "700",
-    fontSize: texto.normal,
-    padding: espacio.m,
-    borderRadius: radio.m,
-  },
-  opcion: {
-    minHeight: ALTO_BOTON,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: espacio.m,
-    paddingHorizontal: espacio.m,
-    borderRadius: radio.m,
-    borderWidth: 2,
-    borderColor: colores.borde,
-    backgroundColor: colores.tarjeta,
-  },
-  opcionElegida: { borderColor: colores.primario, backgroundColor: colores.primarioClaro },
-  radio: {
-    width: 24,
-    height: 24,
-    borderRadius: 12,
-    borderWidth: 2,
-    borderColor: colores.suave,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  radioElegido: { borderColor: colores.primario },
-  punto: { width: 12, height: 12, borderRadius: 6, backgroundColor: colores.primario },
 });

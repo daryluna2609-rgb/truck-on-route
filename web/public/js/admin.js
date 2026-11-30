@@ -1,5 +1,6 @@
 // Panel de administración. El servidor valida el rol en cada llamada; aquí solo se arma la vista.
 import { api, crearMapa, DIAS_CORTOS, esc, fechaLarga, horaCorta, ICONO_CAMION, MAX_ANTIGUEDAD_MS, mensajeError, textoHorario, trazoRuta } from "./util.js";
+import { escenaBienvenida, escenaSinCamiones, ICONOS, tendencia } from "./ilustraciones.js?v=2";
 
 function avisar(form, texto, esError = false) {
   const p = form.querySelector(esError ? ".error" : ".ok");
@@ -11,25 +12,41 @@ const mensajes = '<p role="status" class="ok" hidden></p><p role="alert" class="
 
 // ---------- Panel general ----------
 
+// [clave, ícono, texto, color del ícono, color de la línea]
 const KPIS = [
-  ["enRecorrido", "🚛", "Camiones en recorrido", ""],
-  ["camiones", "🔧", "Camiones activos", "azul"],
-  ["rutas", "🗺️", "Rutas", ""],
-  ["colonias", "🏘️", "Colonias", "azul"],
-  ["ciudadanos", "👥", "Vecinos registrados", ""],
-  ["conAvisos", "🔔", "Con avisos activos", "ambar"],
-  ["recorridosHoy", "📅", "Recorridos hoy", "azul"],
-  ["avisosHoy", "📨", "Avisos enviados hoy", "ambar"],
+  ["enRecorrido", "🚛", "Camiones en recorrido", "verde", "#2fbf5b"],
+  ["camiones", "🔧", "Camiones activos", "morado", "#8b6cf0"],
+  ["rutas", "🗺️", "Rutas", "verde", "#2fbf5b"],
+  ["colonias", "🏠", "Colonias", "ambar", "#f5a623"],
+  ["ciudadanos", "👥", "Vecinos registrados", "morado", "#8b6cf0"],
+  ["conAvisos", "🔔", "Con avisos activos", "rojo", "#f0564a"],
+  ["recorridosHoy", "📅", "Recorridos hoy", "azul", "#3b8cf0"],
+  ["avisosHoy", "✉️", "Avisos enviados hoy", "verde", "#2fbf5b"],
 ];
 
 export async function panel(vista) {
-  vista.innerHTML = `<div class="cabecera"><div><h1>Panel</h1><p>Estado del servicio en este momento.</p></div>
-      <a class="boton" href="#/recorridos">Iniciar un recorrido</a></div>
+  vista.innerHTML = `<section class="bienvenida">
+      <div class="bienvenida-texto">
+        <h1>¡Bienvenido! <span class="saludo" aria-hidden="true">👋</span></h1>
+        <p>Panel de administración del servicio de recolección de basura.</p>
+        <span class="subrayado" aria-hidden="true"></span>
+      </div>
+      ${escenaBienvenida()}
+      <a class="boton iniciar" href="#/recorridos">${ICONOS.mas}Iniciar un recorrido</a>
+    </section>
     <p class="error" role="alert" hidden></p>
     <div class="kpis" id="kpis"></div>
-    <div class="dos-columnas">
-      <div class="tarjeta sin-relleno"><div class="mapa grande" id="mapa"></div></div>
-      <div class="tarjeta"><h2>Camiones en vivo</h2><div id="vivos"></div></div>
+    <div class="panel-inferior">
+      <div class="tarjeta compacta">
+        <div class="tarjeta-cabeza"><h2><span class="pin-verde">${ICONOS.pin}</span>Mapa de rutas</h2>
+          <a class="pildora" href="#/rutas">Ver mapa ${ICONOS.flecha}</a></div>
+        <div class="mapa panel-mapa" id="mapa"></div>
+      </div>
+      <div class="tarjeta compacta">
+        <div class="tarjeta-cabeza"><h2><span class="punto-vivo"></span>Camiones en vivo</h2>
+          <a class="enlace-icono" href="#/recorridos" aria-label="Ver recorridos">${ICONOS.derecha}</a></div>
+        <div id="vivos"></div>
+      </div>
     </div>`;
   const error = vista.querySelector(".error");
   const mapa = crearMapa(vista.querySelector("#mapa"), { zoom: 14 });
@@ -40,8 +57,10 @@ export async function panel(vista) {
     try {
       const [r, vivo] = await Promise.all([api("/admin/resumen"), api("/admin/en-vivo")]);
       error.hidden = true;
-      vista.querySelector("#kpis").innerHTML = KPIS.map(([k, ico, txt, color]) => `<div class="kpi">
-          <span class="ico ${color}">${ico}</span><div><div class="valor">${r[k] ?? 0}</div><div class="etiqueta">${txt}</div></div></div>`).join("");
+      vista.querySelector("#kpis").innerHTML = KPIS.map(([k, ico, txt, color, linea]) => `<div class="kpi">
+          <span class="ico ${color}" aria-hidden="true">${ico}</span>
+          <div class="kpi-texto"><div class="valor">${r[k] ?? 0}</div><div class="etiqueta">${txt}</div></div>
+          ${tendencia(linea)}</div>`).join("");
 
       capa.clearLayers();
       const limites = [];
@@ -62,7 +81,7 @@ export async function panel(vista) {
 
       const nombreRuta = (id) => vivo.rutas.find((x) => x.id === id)?.nombre ?? "";
       vista.querySelector("#vivos").innerHTML = vivo.camiones.length === 0
-        ? '<div class="vacio"><span class="grande">😴</span>Ningún camión está en recorrido ahora.</div>'
+        ? `<div class="vacio">${escenaSinCamiones()}<p>Ningún camión<br>activo en este momento.</p></div>`
         : vivo.camiones.map((c) => {
           const etas = Object.values(c.etas ?? {});
           const avance = etas.length ? Math.round((etas.filter((e) => e.passed).length / etas.length) * 100) : 0;
@@ -313,13 +332,47 @@ export async function rutas(vista) {
       ${lista.map((r) => `<tr><td><strong>${esc(r.nombre)}</strong></td><td>${esc(textoHorario(r.dias, r.horaInicio))}</td>
         <td>${r.camion ? esc(r.camion.nombre) : '<span class="suave">—</span>'}</td><td>${r.colonias.length}</td>
         <td>${r.activa ? '<span class="pastilla verde">Activa</span>' : '<span class="pastilla">Inactiva</span>'}</td>
-        <td><button class="secundario chico" data-id="${esc(r.id)}">Editar</button></td></tr>`).join("")}</tbody></table>`;
+        <td class="fila"><button class="secundario chico" data-id="${esc(r.id)}">Editar</button>
+          <button class="secundario chico" data-estado="${esc(r.id)}">${r.activa ? "Desactivar" : "Activar"}</button>
+          <button class="peligro chico" data-eliminar="${esc(r.id)}">Eliminar</button></td></tr>`).join("")}</tbody></table>`;
     pintarColonias();
   }
 
-  vista.querySelector("#lista").addEventListener("click", (e) => {
+  vista.querySelector("#lista").addEventListener("click", async (e) => {
     const id = e.target.closest("button[data-id]")?.dataset.id;
-    if (id) editar(lista.find((r) => r.id === id));
+    if (id) return editar(lista.find((r) => r.id === id));
+    const be = e.target.closest("button[data-estado]");
+    if (be) {
+      const r = lista.find((x) => x.id === be.dataset.estado);
+      if (r.activa && !confirm(`¿Desactivar la ruta "${r.nombre}"? Dejará de verse en la app de los vecinos hasta que la actives de nuevo.`)) return;
+      be.disabled = true;
+      try {
+        await api(`/admin/rutas/${r.id}/estado`, { metodo: "PUT", datos: { activa: !r.activa } });
+        await pintar();
+        if (editando === r.id) form.activa.checked = !r.activa;
+      } catch (err) {
+        alert(err.message);
+        be.disabled = false;
+      }
+      return;
+    }
+    const b = e.target.closest("button[data-eliminar]");
+    if (!b) return;
+    const r = lista.find((x) => x.id === b.dataset.eliminar);
+    const aviso = r.camion ? `
+
+${r.camion.nombre} se quedará sin ruta asignada.` : "";
+    if (!confirm(`¿Eliminar la ruta "${r.nombre}"? Esta acción no se puede deshacer.${aviso}`)) return;
+    b.disabled = true;
+    try {
+      await api(`/admin/rutas/${r.id}`, { metodo: "DELETE" });
+      if (editando === r.id) editar(null);
+      avisar(form, `Ruta "${r.nombre}" eliminada.`);
+      await pintar();
+    } catch (err) {
+      alert(err.message);
+      b.disabled = false;
+    }
   });
   vista.querySelector("#nueva").addEventListener("click", () => editar(null));
   form.addEventListener("submit", async (e) => {

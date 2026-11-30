@@ -37,6 +37,8 @@ function Navegacion() {
         <Stack.Screen name="rutas/[id]" options={{ title: "Ruta" }} />
         <Stack.Screen name="ayuda" options={{ title: "Ayuda" }} />
       </Stack.Protected>
+      {/* Se puede leer con o sin sesión: hay que conocerlo antes de registrarse. */}
+      <Stack.Screen name="privacidad" options={{ title: "Aviso de privacidad" }} />
     </Stack>
   );
 }

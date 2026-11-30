@@ -1,7 +1,8 @@
 // Panel de administración: acceso, menú lateral y navegación por #/...
 // Los ciudadanos usan la app móvil; aquí solo entran administradores.
-import * as admin from "./admin.js";
+import * as admin from "./admin.js?v=4";
 import { api, esc } from "./util.js";
+import { escenaCarretera, ICONOS } from "./ilustraciones.js?v=3";
 
 const ctx = {
   sesion: null,
@@ -21,12 +22,12 @@ const ctx = {
 
 // [patrón, vista, ícono, texto del menú]
 const RUTAS = [
-  [/^#\/$/, admin.panel, "📊", "Panel", "#/"],
-  [/^#\/recorridos$/, admin.recorridos, "🚛", "Recorridos", "#/recorridos"],
-  [/^#\/rutas$/, admin.rutas, "🗺️", "Rutas", "#/rutas"],
-  [/^#\/colonias$/, admin.colonias, "🏘️", "Colonias", "#/colonias"],
-  [/^#\/camiones$/, admin.camiones, "🔧", "Camiones", "#/camiones"],
-  [/^#\/administradores$/, admin.administradores, "👤", "Administradores", "#/administradores"],
+  [/^#\/$/, admin.panel, ICONOS.panel, "Panel", "#/"],
+  [/^#\/recorridos$/, admin.recorridos, ICONOS.recorridos, "Recorridos", "#/recorridos"],
+  [/^#\/rutas$/, admin.rutas, ICONOS.rutas, "Rutas", "#/rutas"],
+  [/^#\/colonias$/, admin.colonias, ICONOS.colonias, "Colonias", "#/colonias"],
+  [/^#\/camiones$/, admin.camiones, ICONOS.camiones, "Camiones", "#/camiones"],
+  [/^#\/administradores$/, admin.administradores, ICONOS.administradores, "Administradores", "#/administradores"],
 ];
 
 const esAdmin = () => ctx.sesion?.rol === "admin";
@@ -34,12 +35,14 @@ const esAdmin = () => ctx.sesion?.rol === "admin";
 function pintarMenu() {
   const lateral = document.getElementById("lateral");
   lateral.hidden = !esAdmin();
+  document.getElementById("barra").hidden = !esAdmin();
   if (!esAdmin()) return;
+  document.getElementById("avatar").textContent = (ctx.sesion.correo?.[0] ?? "A").toUpperCase();
   document.getElementById("menu").innerHTML = RUTAS.map(
     ([, , ico, txt, href]) => `<a href="${href}"><span class="ico">${ico}</span>${txt}</a>`,
   ).join("");
-  document.getElementById("cuenta").innerHTML = `<div class="correo">${esc(ctx.sesion.correo)}</div>
-    <button class="secundario chico" id="salir">Cerrar sesión</button>`;
+  document.getElementById("cuenta").innerHTML = `<div class="correo">${ICONOS.usuario}<span>${esc(ctx.sesion.correo)}</span></div>
+    <button class="salir" id="salir">${ICONOS.salir}Cerrar sesión</button>`;
   document.getElementById("salir").onclick = salir;
   marcarActivo();
 }
@@ -56,6 +59,14 @@ function marcarActivo() {
   document.querySelectorAll("#menu a").forEach((a) => a.classList.toggle("activo", a.getAttribute("href") === actual));
 }
 
+export function aviso(texto) {
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = texto;
+  document.getElementById("toasts").append(t);
+  setTimeout(() => t.remove(), 3500);
+}
+
 function cerrarMenuMovil() {
   document.getElementById("lateral").classList.remove("abierto");
   document.getElementById("menu-boton").setAttribute("aria-expanded", "false");
@@ -68,24 +79,29 @@ function acceso(vista) {
     <div class="acceso">
       <div class="acceso-arte">
         <span class="logo">🚛</span>
-        <h1>Truck on Rute</h1>
+        <h1>Truck on Route</h1>
         <p>Panel de administración del servicio de recolección de basura de Huauchinango.</p>
-        <ul>
-          <li>🗺️ Rutas, colonias y horarios</li>
-          <li>🚛 Camiones y recorridos en tiempo real</li>
-          <li>🔔 Avisos automáticos a los vecinos</li>
+        <ul class="acceso-lista">
+          <li><span class="burbuja-ico">${ICONOS.pin}</span>Rutas, colonias y horarios</li>
+          <li><span class="burbuja-ico">${ICONOS.reloj}</span>Camiones y recorridos en tiempo real</li>
+          <li><span class="burbuja-ico">${ICONOS.campana}</span>Avisos automáticos a los vecinos</li>
         </ul>
+        ${escenaCarretera()}
       </div>
       <div class="acceso-forma">
-        <div class="tarjeta">
+        <div class="acceso-caja">
           <h2>Iniciar sesión</h2>
+          <span class="subrayado" aria-hidden="true"></span>
           <p class="suave">Solo para administradores. Los vecinos usan la app móvil.</p>
           <form novalidate>
-            <label>Correo electrónico <input type="email" name="correo" autocomplete="email" required /></label>
-            <label>Contraseña <input type="password" name="contrasena" autocomplete="current-password" required /></label>
+            <label><span class="etiqueta-ico">${ICONOS.correo}Correo electrónico</span>
+              <input type="email" name="correo" autocomplete="email" placeholder="admin@truckonrute.test" required /></label>
+            <label><span class="etiqueta-ico">${ICONOS.candado}Contraseña</span>
+              <input type="password" name="contrasena" autocomplete="current-password" placeholder="••••••••••" required /></label>
             <p class="error" role="alert" hidden></p>
-            <button type="submit" style="width:100%">Entrar</button>
+            <button type="submit" class="entrar">Entrar ${ICONOS.flecha}</button>
           </form>
+          <p class="seguro">${ICONOS.escudo}Sistema seguro</p>
         </div>
       </div>
     </div>`;
@@ -146,10 +162,17 @@ async function mostrar() {
 
 // ---------- Arranque ----------
 
+document.getElementById("menu-boton").innerHTML = ICONOS.menu;
+document.getElementById("campana").innerHTML = ICONOS.campana;
 document.getElementById("menu-boton").addEventListener("click", (e) => {
-  const abierto = document.getElementById("lateral").classList.toggle("abierto");
+  // En celular abre el menú desplegable; en escritorio oculta o muestra la barra lateral.
+  const movil = matchMedia("(max-width: 860px)").matches;
+  const abierto = movil
+    ? document.getElementById("lateral").classList.toggle("abierto")
+    : !document.getElementById("marco").classList.toggle("colapsado");
   e.currentTarget.setAttribute("aria-expanded", String(abierto));
 });
+document.getElementById("campana").addEventListener("click", () => aviso("No tienes notificaciones nuevas."));
 window.addEventListener("hashchange", mostrar);
 await ctx.recargarSesion();
 await mostrar();

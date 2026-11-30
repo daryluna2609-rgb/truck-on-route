@@ -7,6 +7,7 @@ interface Usuario {
   id: string;
   correo: string;
   rol: "ciudadano" | "admin";
+  nombre?: string | null;
 }
 
 interface Sesion {
@@ -17,6 +18,8 @@ interface Sesion {
   registrar: (correo: string, contrasena: string, perfil?: { nombre: string; telefono: string }) => Promise<void>;
   salir: () => Promise<void>;
   guardarPreferencias: (cambios: Partial<Preferencias>) => Promise<void>;
+  /** Vuelve a leer la sesión (p. ej. después de cambiar el nombre en el perfil). */
+  recargarSesion: () => Promise<void>;
 }
 
 const Contexto = createContext<Sesion | null>(null);
@@ -71,6 +74,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       await api("/preferencias", { metodo: "PUT", datos: nuevas });
       setPreferencias(nuevas);
     },
+    recargarSesion: () => cargarYo().catch(() => {}),
   };
 
   return <Contexto.Provider value={sesion}>{children}</Contexto.Provider>;
