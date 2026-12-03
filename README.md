@@ -119,3 +119,37 @@ cd admin && npm test             # validación de formularios, estado operativo,
 6. Cada camión se registra en el panel; el token que se muestra una vez se configura en su
    dispositivo GPS (contrato en `specs/.../contracts/ingest-location.md`).
 7. Builds de la app con EAS: `npx eas-cli@latest build --platform all`.
+
+## Despliegue en Railway (servidor `web/` + MySQL)
+
+1. Sube los cambios a GitHub (`git push`).
+2. En Railway: **New Project → Deploy from GitHub repo** → `daryluna2609-rgb/truck-on-route`.
+   En el servicio, **Settings → Root Directory** = `/web` (ahí está `railway.json`).
+3. En el mismo proyecto: **+ New → Database → MySQL**.
+4. En el servicio web, pestaña **Variables**:
+
+   ```
+   MYSQL_HOST=${{MySQL.MYSQLHOST}}
+   MYSQL_PORT=${{MySQL.MYSQLPORT}}
+   MYSQL_USER=truck_app
+   MYSQL_PASSWORD=<contraseña nueva y larga para truck_app>
+   MYSQL_DATABASE=truck_on_rute
+   SESION_SECRETO=<texto largo y aleatorio>
+   ```
+
+   `PORT` lo pone Railway solo; no hace falta agregarlo.
+5. Crear las tablas y el usuario `truck_app` (una sola vez, desde tu PC, en `web/`).
+   En Railway → servicio MySQL → **Connect → Public Network** copia host, puerto y la contraseña de root:
+
+   ```powershell
+   $env:MYSQL_HOST="<host>.proxy.rlwy.net"; $env:MYSQL_PORT="<puerto>"
+   $env:MYSQL_ADMIN_USER="root"; $env:MYSQL_ADMIN_PASSWORD="<MYSQLPASSWORD de Railway>"
+   $env:MYSQL_PASSWORD="<la misma contraseña de truck_app del paso 4>"
+   npm run db:setup
+   ```
+
+   Esto también deja el token del GPS en `web/.secret.local`. Cambia las contraseñas de las
+   cuentas de ejemplo (`admin1234`, `vecino1234`) antes de que alguien real use el sistema.
+6. Servicio web → **Settings → Networking → Generate Domain**. Abre `https://<dominio>.up.railway.app`.
+7. App móvil: en `mobile/.env.local` pon `EXPO_PUBLIC_API_URL=https://<dominio>.up.railway.app`
+   y reinicia `npx expo start`. El GPS del camión manda su ubicación a `https://<dominio>.up.railway.app/api/gps`.
